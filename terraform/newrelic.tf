@@ -1,6 +1,6 @@
 # Integração AWS do New Relic. Duas peças independentes:
 # - API polling: role que o New Relic assume, vínculo da conta AWS no New Relic e as
-#   integrações (RDS, EC2, Lambda, API Gateway). O destroy desfaz o vínculo.
+#   integrações (RDS, EC2, Lambda, API Gateway, SQS). O destroy desfaz o vínculo.
 # - Pipeline de logs: CloudWatch Logs -> subscription filter -> Firehose -> New Relic.
 #   O Firehose e a role de entrega são publicados no SSM (ssm.tf): a Lambda
 #   (tech-challenge-lambda) cria a subscription do próprio log group.
@@ -97,6 +97,12 @@ resource "newrelic_cloud_aws_integrations" "this" {
   api_gateway {
     aws_regions              = [var.aws_region]
     metrics_polling_interval = 300
+  }
+
+  sqs {
+    aws_regions              = [var.aws_region]
+    metrics_polling_interval = 300
+    queue_prefixes           = ["${var.cluster_name}-"]
   }
 }
 

@@ -400,6 +400,34 @@ resource "newrelic_nrql_alert_condition" "rds_memoria_livre" {
   }
 }
 
+# Os workers não leem a DLQ: mensagem nela precisa de alguém para investigar e reenviar.
+# Vale para a DLQ de qualquer serviço que siga o nome <prefixo>-<servico>-dlq.
+resource "newrelic_nrql_alert_condition" "dlq_com_mensagens" {
+  count                        = local.newrelic_enabled
+  account_id                   = local.newrelic_account
+  policy_id                    = newrelic_alert_policy.tech_challenge[0].id
+  type                         = "static"
+  name                         = "Mensageria: DLQ com mensagens"
+  description                  = "Eventos que falharam em todas as tentativas, por fila."
+  enabled                      = true
+  violation_time_limit_seconds = 86400
+  aggregation_window           = 300
+  aggregation_method           = "event_timer"
+  aggregation_timer            = 300
+  fill_option                  = "none"
+
+  nrql {
+    query = "FROM QueueSample SELECT max(provider.approximateNumberOfMessagesVisible.Maximum) WHERE provider = 'SqsQueue' AND entityName LIKE '${var.cluster_name}-%-dlq' FACET entityName"
+  }
+
+  critical {
+    operator              = "above"
+    threshold             = 0
+    threshold_duration    = 300
+    threshold_occurrences = "at_least_once"
+  }
+}
+
 # --- Notificação -------------------------------------------------------------
 
 resource "newrelic_notification_destination" "email" {
