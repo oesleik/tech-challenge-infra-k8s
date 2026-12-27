@@ -4,8 +4,9 @@
 #
 # Consumidores:
 #   network/*        -> tech-challenge-infra-db, tech-challenge-lambda
-#   eks/*            -> tech-challenge-infra-db (ingress do RDS), tech-chalange (kubeconfig)
-#   ecr/*            -> tech-chalange (push da imagem)
+#   eks/*            -> tech-challenge-infra-db (ingress do RDS), tech-chalange e microserviços (kubeconfig)
+#   ecr/*            -> tech-chalange, microserviços (push da imagem)
+#   sns/*            -> tech-chalange, microserviços (publicação e assinatura de eventos)
 #   apigw/*          -> tech-challenge-lambda (rota POST /autenticacao)
 #   observability/*  -> tech-challenge-lambda (logs para o New Relic; só com New Relic ligado)
 
@@ -22,6 +23,8 @@ locals {
       "apigw/execution_arn"           = aws_apigatewayv2_api.this.execution_arn
       "apigw/invoke_url"              = aws_apigatewayv2_stage.default.invoke_url
     },
+    { for service, repo in aws_ecr_repository.servicos : "ecr/${service}_repository_url" => repo.repository_url },
+    { for service, topic in aws_sns_topic.events : "sns/${service}_topic_arn" => topic.arn },
     local.newrelic_enabled == 1 ? {
       "observability/firehose_arn"  = aws_kinesis_firehose_delivery_stream.newrelic_logs[0].arn
       "observability/logs_role_arn" = aws_iam_role.newrelic_logs_to_firehose[0].arn

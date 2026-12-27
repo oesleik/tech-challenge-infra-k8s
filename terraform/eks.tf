@@ -79,6 +79,15 @@ resource "aws_eks_node_group" "this" {
   ]
 }
 
+# Entrega credenciais AWS por service account. Cada serviço associa a própria role, com
+# acesso só ao seu tópico e à sua fila, no Terraform do repositório dele.
+resource "aws_eks_addon" "pod_identity" {
+  cluster_name = aws_eks_cluster.this.name
+  addon_name   = "eks-pod-identity-agent"
+
+  depends_on = [aws_eks_node_group.this]
+}
+
 # NodePort 30080 aceita só o NLB interno (que só aceita o VPC Link do API Gateway). Ver apigateway.tf.
 resource "aws_vpc_security_group_ingress_rule" "nodeport_http" {
   security_group_id            = aws_eks_cluster.this.vpc_config[0].cluster_security_group_id
