@@ -64,7 +64,7 @@ jobs:
         run: |
           set -eu
           blocked=0
-          for scope in lambda execucao app db; do
+          for scope in lambda execucao orcamento pagamento app db; do
             names="$(aws ssm get-parameters-by-path --path "${SSM_PREFIX}/${scope}" --recursive \
               --query 'Parameters[].Name' --output text)"
             if [ -n "$names" ]; then

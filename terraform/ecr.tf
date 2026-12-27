@@ -10,9 +10,11 @@ resource "aws_ecr_repository" "php" {
   }
 }
 
-# Imagem do microserviço de Execução (tech-challenge-execucao).
-resource "aws_ecr_repository" "execucao" {
-  name                 = "tech-challenge-execucao"
+# Imagem de cada microserviço (tech-challenge-<serviço>).
+resource "aws_ecr_repository" "servicos" {
+  for_each = local.servicos
+
+  name                 = "tech-challenge-${each.key}"
   image_tag_mutability = "MUTABLE"
   force_delete         = true
 

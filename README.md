@@ -2,7 +2,7 @@
 
 Infraestrutura base do Tech Challenge na AWS: rede, cluster Kubernetes (EKS), registro de imagens, borda pública (API Gateway) e observabilidade (New Relic).
 
-É o **primeiro** repositório a subir e o **último** a ser destruído: os outros três dependem da rede e do cluster criados aqui.
+É o **primeiro** repositório a subir e o **último** a ser destruído: os outros dependem da rede e do cluster criados aqui.
 
 | Repositório | Papel |
 |---|---|
@@ -10,6 +10,9 @@ Infraestrutura base do Tech Challenge na AWS: rede, cluster Kubernetes (EKS), re
 | [tech-challenge-infra-db](https://github.com/oesleik/tech-challenge-infra-db) | Amazon RDS MySQL |
 | [tech-chalange](https://github.com/oesleik/tech-chalange) | Aplicação PHP (Helm no EKS) |
 | [tech-challenge-lambda](https://github.com/oesleik/tech-challenge-lambda) | Lambda de autenticação (`POST /autenticacao`) |
+| [tech-challenge-execucao](https://github.com/oesleik/tech-challenge-execucao) | Microserviço de Execução |
+| [tech-challenge-orcamento](https://github.com/oesleik/tech-challenge-orcamento) | Microserviço de Orçamento |
+| [tech-challenge-pagamento](https://github.com/oesleik/tech-challenge-pagamento) | Microserviço de Pagamento |
 
 ## Tecnologias
 
@@ -37,11 +40,11 @@ Ao final do apply, o Terraform publica em `/tech-challenge/` os valores que os o
 | `network/vpc_id` | infra-db, lambda |
 | `network/private_subnet_ids` (separados por vírgula) | infra-db, lambda |
 | `network/public_subnet_ids` (separados por vírgula) | — (informativo) |
-| `eks/cluster_name` | app, execucao (kubeconfig) |
+| `eks/cluster_name` | app, execucao, orcamento, pagamento (kubeconfig) |
 | `eks/cluster_security_group_id` | infra-db (ingress do RDS) |
 | `ecr/php_repository_url` | app (push da imagem) |
-| `ecr/execucao_repository_url` | execucao (push da imagem) |
-| `sns/os_topic_arn`, `sns/execucao_topic_arn` | app, execucao (publicação de eventos e assinatura das filas) |
+| `ecr/{execucao,orcamento,pagamento}_repository_url` | o próprio microserviço (push da imagem) |
+| `sns/{os,execucao,orcamento,pagamento}_topic_arn` | app, execucao, orcamento, pagamento (publicação de eventos e assinatura das filas) |
 | `apigw/api_id`, `apigw/execution_arn`, `apigw/invoke_url` | lambda (rota e permissão de invocação) |
 | `observability/firehose_arn`, `observability/logs_role_arn` | lambda (logs no New Relic). Só existe com o New Relic ligado |
 
@@ -85,7 +88,9 @@ Deploy:  infra-k8s → infra-db → app → lambda
 Destroy: lambda → app → infra-db → infra-k8s
 ```
 
-O **Destroy** deste repositório se recusa a rodar enquanto existirem parâmetros em `/tech-challenge/{db,app,lambda}`, ou seja, enquanto algum dependente ainda estiver de pé.
+Os microserviços (execucao, orcamento e pagamento) entram na mesma etapa da app, em qualquer ordem entre si.
+
+O **Destroy** deste repositório se recusa a rodar enquanto existirem parâmetros em `/tech-challenge/{db,app,execucao,orcamento,pagamento,lambda}`, ou seja, enquanto algum dependente ainda estiver de pé.
 
 ### Execução local (opcional)
 
