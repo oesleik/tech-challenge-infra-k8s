@@ -37,9 +37,11 @@ Ao final do apply, o Terraform publica em `/tech-challenge/` os valores que os o
 | `network/vpc_id` | infra-db, lambda |
 | `network/private_subnet_ids` (separados por vírgula) | infra-db, lambda |
 | `network/public_subnet_ids` (separados por vírgula) | — (informativo) |
-| `eks/cluster_name` | app (kubeconfig) |
+| `eks/cluster_name` | app, execucao (kubeconfig) |
 | `eks/cluster_security_group_id` | infra-db (ingress do RDS) |
 | `ecr/php_repository_url` | app (push da imagem) |
+| `ecr/execucao_repository_url` | execucao (push da imagem) |
+| `sns/os_topic_arn`, `sns/execucao_topic_arn` | app, execucao (publicação de eventos e assinatura das filas) |
 | `apigw/api_id`, `apigw/execution_arn`, `apigw/invoke_url` | lambda (rota e permissão de invocação) |
 | `observability/firehose_arn`, `observability/logs_role_arn` | lambda (logs no New Relic). Só existe com o New Relic ligado |
 
